@@ -1,625 +1,1078 @@
+cat > /mnt/user-data/outputs/lista.html << 'ENDOFFILE'
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="A Minha App" />
-<meta name="theme-color" content="#ffffff" />
-<title>A Minha App</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Listas</title>
 <style>
-:root {
-  --bg: #f5f5f3;
-  --surface: #ffffff;
-  --surface2: #f0eeeb;
-  --text: #1a1a18;
-  --text2: #7a7872;
-  --text3: #b0ada8;
-  --border: rgba(0,0,0,0.1);
-  --border2: rgba(0,0,0,0.18);
-  --teal: #1D9E75;
-  --teal-light: #E1F5EE;
-  --teal-dark: #0F6E56;
-  --blue: #185FA5;
-  --blue-light: #E6F1FB;
-  --amber: #854F0B;
-  --amber-light: #FAEEDA;
-  --purple: #534AB7;
-  --purple-light: #EEEDFE;
-  --coral: #993C1D;
-  --coral-light: #FAECE7;
-  --pink: #993556;
-  --pink-light: #FBEAF0;
-  --green-light: #EAF3DE;
-  --green: #3B6D11;
-  --spotify: #1DB954;
-  --spotify-dark: #121212;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
+@import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;600;700&display=swap');
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+:root{
+  --bg:#000;--bg2:#1c1c1e;--bg3:#2c2c2e;--bg4:#3a3a3c;
+  --text:#fff;--sub:#8e8e93;--accent:#0a84ff;--red:#ff453a;
+  --green:#30d158;--orange:#ff9f0a;--purple:#bf5af2;
+  --separator:rgba(255,255,255,0.08);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111110;
-    --surface: #1c1c1a;
-    --surface2: #242422;
-    --text: #f0ede8;
-    --text2: #8a8880;
-    --text3: #555450;
-    --border: rgba(255,255,255,0.09);
-    --border2: rgba(255,255,255,0.16);
-    --teal-light: #04342C;
-    --teal-dark: #9FE1CB;
-    --blue-light: #042C53;
-    --amber-light: #412402;
-    --amber: #FAC775;
-    --purple-light: #26215C;
-    --coral-light: #4A1B0C;
-    --pink-light: #4B1528;
-    --green-light: #173404;
-    --green: #C0DD97;
-  }
+html,body{height:100%;overscroll-behavior:none}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;height:100vh;position:absolute;inset:0;transition:opacity .25s ease}
+.screen.active{display:flex;opacity:1}
+.loja-screen{display:none;flex-direction:column;height:100vh;position:absolute;inset:0}
+.loja-screen.active{display:flex}
+
+/* ── NAVBAR ── */
+.navbar{
+  padding:env(safe-area-inset-top,16px) 20px 10px;
+  padding-top:max(env(safe-area-inset-top),16px);
+  display:flex;align-items:flex-end;justify-content:space-between;
+  position:sticky;top:0;z-index:10;
+  background:rgba(0,0,0,0.92);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
 }
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; overflow: hidden; }
-body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+.navbar h1{font-size:34px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.nav-btn{
+  background:var(--bg3);border:none;color:var(--accent);
+  font-size:15px;font-weight:600;padding:8px 14px;
+  border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:6px;
+  -webkit-appearance:none;
+}
+.nav-btn:active{opacity:.7}
 
-.app { height: 100%; display: flex; flex-direction: column; max-width: 430px; margin: 0 auto; position: relative; overflow: hidden; }
+/* ── SEARCH ── */
+.search-wrap{padding:8px 16px 10px}
+.search-inner{
+  display:flex;align-items:center;gap:10px;
+  background:var(--bg3);border-radius:12px;
+  padding:10px 14px;
+}
+.search-inner svg{flex-shrink:0;opacity:.6}
+.search-inner input{
+  flex:1;background:none;border:none;color:var(--text);
+  font-size:16px;outline:none;min-width:0;
+}
+.search-inner input::placeholder{color:var(--sub)}
 
-/* SCREENS */
-.screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); will-change: transform; }
-.screen.active { transform: translateX(0); }
-.screen.home { transform: translateX(0); }
-.screen.slide-out { transform: translateX(-30%); }
+/* ── SCROLL ── */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:120px}
+.section-header{
+  font-size:13px;font-weight:600;color:var(--sub);
+  text-transform:uppercase;letter-spacing:.5px;
+  padding:16px 20px 6px;
+}
 
-/* HEADER */
-.home-header { padding: calc(var(--safe-top) + 24px) 22px 18px; background: var(--surface); border-bottom: 0.5px solid var(--border); }
-.home-date { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; color: var(--text); }
-.home-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+/* ── LIST CARDS ── */
+.list-card{
+  margin:0 16px 10px;background:var(--bg2);
+  border-radius:16px;overflow:hidden;
+  cursor:pointer;transition:transform .12s;
+}
+.list-card:active{transform:scale(.975)}
+.list-card-inner{padding:14px 16px;display:flex;align-items:center;gap:12px}
+.list-icon{
+  width:44px;height:44px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.list-info{flex:1;min-width:0}
+.list-name{
+  font-size:17px;font-weight:600;margin-bottom:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.list-meta{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.live-badge{
+  background:rgba(48,209,88,.15);color:var(--green);
+  font-size:11px;font-weight:600;padding:2px 7px;
+  border-radius:10px;display:inline-flex;align-items:center;gap:4px;
+}
+.live-badge::before{
+  content:'';width:5px;height:5px;border-radius:50%;
+  background:var(--green);animation:pulse 2s infinite;
+}
+.list-chevron{color:var(--bg4);font-size:20px;font-weight:300}
+.progress-bar{height:3px;background:var(--bg3)}
+.progress-fill{height:100%;border-radius:2px;transition:width .4s ease}
 
-.inner-header { display: flex; align-items: center; gap: 12px; padding: calc(var(--safe-top) + 16px) 20px 16px; background: var(--surface); border-bottom: 0.5px solid var(--border); flex-shrink: 0; }
-.back-btn { width: 34px; height: 34px; border-radius: 50%; border: 0.5px solid var(--border2); background: var(--surface2); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text); font-size: 15px; flex-shrink: 0; }
-.inner-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; color: var(--text); }
+/* ── FAB ── */
+.fab{
+  position:fixed;bottom:calc(34px + env(safe-area-inset-bottom,0px));
+  right:20px;width:56px;height:56px;border-radius:28px;
+  background:var(--accent);border:none;color:white;
+  font-size:30px;font-weight:300;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:0 4px 24px rgba(10,132,255,.45);
+  z-index:50;transition:transform .12s;-webkit-appearance:none;
+}
+.fab:active{transform:scale(.9)}
 
-/* SCROLLABLE BODY */
-.inner-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; display: flex; flex-direction: column; gap: 14px; padding-bottom: calc(var(--safe-bottom) + 24px); }
+/* ── ITEMS NAVBAR ── */
+.items-navbar{
+  padding:env(safe-area-inset-top,12px) 20px 12px;
+  padding-top:max(env(safe-area-inset-top),12px);
+  display:flex;align-items:center;gap:8px;
+  position:sticky;top:0;z-index:10;
+  background:rgba(0,0,0,0.92);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+.back-btn{
+  background:none;border:none;color:var(--accent);
+  font-size:17px;cursor:pointer;display:flex;align-items:center;gap:4px;
+  padding:4px 0;flex-shrink:0;-webkit-appearance:none;
+}
+.items-title{
+  font-size:17px;font-weight:600;flex:1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.icon-btn{
+  background:var(--bg3);border:none;width:34px;height:34px;
+  border-radius:50%;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;font-size:16px;color:var(--text);
+  flex-shrink:0;-webkit-appearance:none;transition:background .15s;
+}
+.icon-btn:active{background:var(--bg4)}
+.icon-btn.loja-active{background:var(--orange);color:white}
 
-/* HOME MENU */
-.menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; padding: 18px 14px; padding-bottom: calc(var(--safe-bottom) + 18px); overflow-y: auto; flex: 1; }
-.menu-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px 14px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: transform 0.12s, opacity 0.12s; active: scale(0.97); }
-.menu-card:active { transform: scale(0.96); opacity: 0.85; }
-.card-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
-.card-label { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.3; }
-.card-desc { font-size: 11px; color: var(--text2); line-height: 1.4; }
-.full-width { grid-column: span 2; }
+/* ── SUMMARY BAR ── */
+.summary-bar{
+  margin:0 16px 14px;background:var(--bg2);
+  border-radius:14px;padding:14px 20px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.s-item{text-align:center}
+.s-num{font-size:22px;font-weight:700;line-height:1}
+.s-label{font-size:11px;color:var(--sub);margin-top:3px;font-weight:500}
 
-/* SECTION LABEL */
-.section-label { font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+/* ── LIVE BAR ── */
+.live-bar{
+  margin:0 16px 12px;
+  background:rgba(48,209,88,.08);
+  border:1px solid rgba(48,209,88,.2);
+  border-radius:12px;padding:10px 14px;
+  display:flex;align-items:center;gap:8px;
+}
+.live-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--green);flex-shrink:0;
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.live-text{font-size:13px;color:var(--green);font-weight:600;flex:1}
+.live-users{font-size:12px;color:var(--sub)}
 
-/* STAT CARDS */
-.stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-.stat-card { background: var(--surface2); border-radius: var(--radius-sm); padding: 13px 12px; }
-.stat-label { font-size: 11px; color: var(--text2); margin-bottom: 3px; }
-.stat-val { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); }
-.stat-unit { font-size: 11px; color: var(--text2); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+/* ── INPUT SHEET ── */
+.input-sheet{
+  background:var(--bg2);margin:0 16px 10px;
+  border-radius:16px;overflow:hidden;
+}
+.input-top{display:flex;align-items:center;padding:0 16px;gap:10px}
+.input-top input{
+  flex:1;background:none;border:none;color:var(--text);
+  font-size:16px;padding:16px 0;outline:none;min-width:0;
+}
+.input-top input::placeholder{color:var(--sub)}
+.qty-pill{
+  display:flex;align-items:center;background:var(--bg3);
+  border-radius:10px;overflow:hidden;flex-shrink:0;
+}
+.qty-btn{
+  background:none;border:none;color:var(--accent);
+  font-size:22px;width:34px;height:34px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:300;-webkit-appearance:none;
+}
+.qty-btn:active{opacity:.6}
+.qty-num{font-size:14px;font-weight:700;min-width:22px;text-align:center}
+.divider-line{height:1px;background:var(--separator);margin:0 16px}
+.unit-row{display:flex;gap:6px;padding:10px 16px 12px}
+.unit-btn{
+  flex:1;background:var(--bg3);border:none;color:var(--sub);
+  font-size:14px;font-weight:600;padding:11px 0;
+  border-radius:12px;cursor:pointer;transition:all .15s;
+  -webkit-appearance:none;
+}
+.unit-btn:active{transform:scale(.93)}
+.unit-btn.flash{background:var(--green) !important;color:white !important}
 
-/* BUTTONS */
-.btn-primary { width: 100%; border: none; border-radius: var(--radius); padding: 14px; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: 0.2px; }
-.btn-teal { background: var(--teal); color: white; }
-.btn-pink { background: var(--pink); color: white; }
-.btn-secondary { width: 100%; border: 0.5px solid var(--border2); background: var(--surface2); color: var(--text); border-radius: var(--radius); padding: 12px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+/* ── SMART SUGGESTIONS ── */
+.smart-wrap{padding:0 16px 12px}
+.smart-label{
+  font-size:12px;font-weight:600;color:var(--sub);
+  text-transform:uppercase;letter-spacing:.4px;
+  margin-bottom:8px;display:flex;align-items:center;gap:5px;
+}
+.smart-chips{display:flex;flex-wrap:wrap;gap:6px}
+.smart-chip{
+  background:var(--bg2);border:1px solid var(--bg4);
+  border-radius:20px;padding:7px 12px;font-size:13px;
+  color:var(--text);cursor:pointer;display:flex;
+  align-items:center;gap:6px;transition:all .15s;
+}
+.smart-chip:active{transform:scale(.94);background:var(--bg3)}
+.chip-count{font-size:11px;color:var(--sub);font-weight:600}
 
-/* LIST ITEMS */
-.list-item { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
-.item-main { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 500; color: var(--text); }
-.item-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
-.item-right { font-size: 12px; color: var(--text2); text-align: right; }
-.badge { font-size: 10px; padding: 3px 9px; border-radius: 20px; white-space: nowrap; font-weight: 500; }
-.badge-warn { background: var(--amber-light); color: var(--amber); }
-.badge-ok { background: var(--teal-light); color: var(--teal-dark); }
+/* ── CATEGORY GROUPS ── */
+.cat-header{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 20px 4px;cursor:pointer;
+}
+.cat-name{
+  font-size:13px;font-weight:600;color:var(--sub);
+  text-transform:uppercase;letter-spacing:.4px;flex:1;
+}
+.cat-count{
+  font-size:12px;color:var(--sub);
+  background:var(--bg3);padding:2px 8px;border-radius:10px;
+}
+.cat-chevron{color:var(--sub);font-size:12px;transition:transform .2s}
+.cat-chevron.closed{transform:rotate(-90deg)}
 
-/* FORM */
-.form-row { display: flex; gap: 8px; }
-.form-row input { flex: 1; font-size: 13px; padding: 9px 12px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2); background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; min-width: 0; }
-.form-row input[type="date"] { max-width: 145px; }
-.btn-add { background: var(--blue); color: white; border: none; border-radius: var(--radius-sm); padding: 9px 14px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+/* ── ITEM ROWS ── */
+.item-wrap{
+  margin:0 16px 8px;position:relative;
+  height:58px;border-radius:16px;overflow:visible;
+}
+.action-bg{
+  position:absolute;top:0;bottom:0;width:80px;
+  display:flex;align-items:center;justify-content:center;
+}
+.action-bg.left{left:0;background:var(--orange);border-radius:16px 0 0 16px}
+.action-bg.right{right:0;background:var(--red);border-radius:0 16px 16px 0}
+.action-bg svg{width:22px;height:22px;fill:white}
+.item-row{
+  position:absolute;inset:0;z-index:2;background:var(--bg2);
+  border-radius:16px;display:flex;align-items:center;
+  gap:12px;padding:0 16px;
+  transition:transform .25s cubic-bezier(.25,.46,.45,.94);
+  cursor:pointer;will-change:transform;
+}
+.check-circle{
+  width:26px;height:26px;border-radius:50%;
+  border:2px solid var(--bg4);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.check-circle.checked{background:var(--green);border-color:var(--green)}
+.check-circle.checked::after{
+  content:'';display:block;width:6px;height:10px;
+  border:2px solid white;border-top:none;border-left:none;
+  transform:rotate(45deg) translateY(-1px);
+}
+.item-name{flex:1;font-size:16px;transition:opacity .2s;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-name.done{text-decoration:line-through;opacity:.35}
+.item-qty{
+  background:var(--bg3);padding:4px 10px;
+  border-radius:10px;font-size:13px;font-weight:600;
+  color:var(--sub);flex-shrink:0;
+}
+.done-section{
+  font-size:13px;font-weight:600;color:var(--sub);
+  text-transform:uppercase;letter-spacing:.4px;
+  padding:12px 20px 4px;
+}
 
-/* SPOTIFY */
-.now-playing { background: var(--spotify-dark); border-radius: var(--radius-sm); padding: 11px 14px; display: none; align-items: center; gap: 10px; }
-.now-playing.active { display: flex; }
-.np-dot { width: 7px; height: 7px; background: var(--spotify); border-radius: 50%; flex-shrink: 0; animation: pulse 1.4s infinite; }
-@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
-.np-title { font-size: 12px; font-weight: 500; color: white; flex: 1; }
-.np-sub { font-size: 10px; color: #888; }
-.np-stop { font-size: 11px; color: var(--spotify); cursor: pointer; }
+/* ── MODO LOJA ── */
+.loja-nav{
+  padding:env(safe-area-inset-top,16px) 20px 14px;
+  padding-top:max(env(safe-area-inset-top),16px);
+  display:flex;align-items:center;gap:12px;
+  background:rgba(0,0,0,0.92);backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);position:sticky;top:0;z-index:10;
+}
+.loja-title{font-size:18px;font-weight:700;flex:1}
+.loja-prog{font-size:16px;font-weight:700;color:var(--orange)}
+.loja-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px 60px}
+.loja-cat-sep{
+  display:flex;align-items:center;gap:10px;
+  padding:18px 4px 8px;
+  font-size:14px;font-weight:700;color:var(--sub);
+  text-transform:uppercase;letter-spacing:.5px;
+}
+.loja-cat-sep::after{content:'';flex:1;height:1px;background:var(--bg3)}
+.loja-item{
+  background:var(--bg2);border-radius:20px;
+  padding:18px 20px;margin-bottom:10px;
+  display:flex;align-items:center;gap:16px;
+  cursor:pointer;transition:all .2s;
+  border:2px solid transparent;
+}
+.loja-item:active{transform:scale(.97)}
+.loja-item.loja-done{opacity:.35}
+.loja-check{
+  width:34px;height:34px;border-radius:50%;
+  border:2.5px solid var(--bg4);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.loja-item.loja-done .loja-check{background:var(--green);border-color:var(--green)}
+.loja-item.loja-done .loja-check::after{
+  content:'';display:block;width:8px;height:13px;
+  border:2.5px solid white;border-top:none;border-left:none;
+  transform:rotate(45deg) translateY(-1px);
+}
+.loja-name{font-size:22px;font-weight:600;flex:1}
+.loja-qty{font-size:17px;color:var(--sub);font-weight:500}
 
-.spotify-picker { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; display: none; }
-.spotify-picker.open { display: block; }
-.spotify-picker-head { background: var(--spotify-dark); padding: 11px 14px; display: flex; align-items: center; gap: 8px; }
-.spotify-picker-head span { font-size: 12px; font-weight: 500; color: var(--spotify); font-family: 'Syne', sans-serif; }
-.pl-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 0.5px solid var(--border); cursor: pointer; }
-.pl-item:last-child { border-bottom: none; }
-.pl-item:active { background: var(--surface2); }
-.pl-art { width: 36px; height: 36px; border-radius: 6px; background: rgba(29,185,84,0.15); display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
-.pl-name { font-size: 13px; font-weight: 500; color: var(--text); }
-.pl-tracks { font-size: 11px; color: var(--text2); }
-.pl-play { width: 26px; height: 26px; background: var(--spotify); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; color: white; margin-left: auto; flex-shrink: 0; }
+/* ── TOAST ── */
+.toast{
+  position:fixed;top:90px;left:50%;transform:translateX(-50%) translateY(-10px);
+  background:rgba(48,209,88,.15);border:1px solid rgba(48,209,88,.35);
+  color:var(--green);padding:9px 18px;border-radius:22px;
+  font-size:13px;font-weight:600;z-index:999;pointer-events:none;
+  opacity:0;transition:all .3s;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* NOTAS */
-.nota-textarea { width: 100%; min-height: 90px; font-size: 14px; padding: 12px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2); background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; resize: none; }
-.save-btn { background: var(--purple); color: white; border: none; border-radius: var(--radius-sm); padding: 10px 18px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; align-self: flex-end; }
-.nota-item { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
-.nota-item p { font-size: 13px; color: var(--text); line-height: 1.5; }
-.nota-item span { font-size: 11px; color: var(--text3); }
+/* ── MODALS ── */
+.modal-bg{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.65);z-index:200;
+  align-items:flex-end;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:#1c1c1e;border-radius:24px 24px 0 0;
+  padding:8px 0 0;width:100%;
+  padding-bottom:env(safe-area-inset-bottom,20px);
+}
+.modal-handle{
+  width:36px;height:4px;background:var(--bg4);
+  border-radius:2px;margin:8px auto 20px;
+}
+.modal-inner{padding:0 20px 20px}
+.modal h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.modal p{color:var(--sub);font-size:14px;margin-bottom:20px;line-height:1.5}
+.share-code{
+  background:var(--bg3);border-radius:16px;padding:20px;
+  text-align:center;font-size:38px;font-weight:700;
+  letter-spacing:10px;margin-bottom:18px;color:var(--accent);
+}
+.modal-actions{display:flex;flex-direction:column;gap:10px}
+.modal-btn{
+  border:none;padding:16px;border-radius:14px;
+  font-size:17px;font-weight:600;cursor:pointer;
+  text-align:center;width:100%;-webkit-appearance:none;
+  transition:opacity .15s;
+}
+.modal-btn:active{opacity:.8}
+.modal-btn.primary{background:var(--accent);color:white}
+.modal-btn.green{background:var(--green);color:white}
+.modal-btn.secondary{background:var(--bg3);color:var(--text)}
+.modal-btn.danger{background:rgba(255,69,58,.15);color:var(--red)}
+.share-or{
+  display:flex;align-items:center;gap:10px;margin:4px 0;
+}
+.share-or span{color:var(--sub);font-size:13px;white-space:nowrap}
+.share-or::before,.share-or::after{content:'';flex:1;height:1px;background:var(--bg4)}
 
-/* METEO */
-.meteo-main { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 22px 20px; text-align: center; }
-.meteo-temp { font-family: 'Syne', sans-serif; font-size: 56px; font-weight: 700; color: var(--text); line-height: 1; }
-.meteo-desc { font-size: 15px; color: var(--text2); margin-top: 6px; }
-.meteo-loc { font-size: 12px; color: var(--text3); margin-top: 3px; }
-
-/* COMPRAS */
-.compra-item { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 11px 14px; display: flex; align-items: center; gap: 10px; }
-.check-circle { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border2); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: white; }
-.check-circle.done { background: var(--teal); border-color: var(--teal); }
-.compra-text { font-size: 14px; color: var(--text); flex: 1; }
-.compra-text.done { text-decoration: line-through; color: var(--text3); }
-
-/* FOTO DO DIA */
-.add-zone { border: 1.5px dashed var(--border2); border-radius: var(--radius); padding: 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; background: var(--surface); }
-.add-zone-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; color: var(--text2); font-weight: 300; }
-.add-zone-text { font-size: 13px; color: var(--text2); }
-.photos-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.photo-thumb { position: relative; aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface2); border: 0.5px solid var(--border); }
-.photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.photo-thumb .rm { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; background: rgba(0,0,0,0.5); border-radius: 50%; border: none; color: white; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.photo-thumb .ai-pick { position: absolute; bottom: 5px; left: 5px; background: var(--pink); color: white; font-size: 9px; padding: 2px 7px; border-radius: 20px; font-family: 'Syne', sans-serif; }
-.ai-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-.ai-card-head { background: var(--pink-light); padding: 10px 14px; }
-.ai-card-head span { font-size: 12px; font-weight: 500; color: var(--pink); font-family: 'Syne', sans-serif; }
-.ai-card-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-.ai-preview { width: 100%; aspect-ratio: 16/9; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface2); display: flex; align-items: center; justify-content: center; color: var(--text3); font-size: 13px; }
-.ai-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ai-reason { font-size: 13px; color: var(--text2); line-height: 1.5; font-style: italic; }
-.ai-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.btn-confirm { background: var(--teal); color: white; border: none; border-radius: var(--radius-sm); padding: 11px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; font-weight: 500; }
-.btn-change { background: var(--surface2); color: var(--text); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); padding: 11px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
-.chosen-photo-wrap { display: flex; flex-direction: column; gap: 8px; }
-.chosen-photo { width: 100%; aspect-ratio: 4/3; border-radius: var(--radius); overflow: hidden; background: var(--surface2); }
-.chosen-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.chosen-lbl { font-size: 11px; color: var(--text3); text-align: center; }
-.past-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.past-thumb { background: var(--surface2); border-radius: var(--radius-sm); aspect-ratio: 1; border: 0.5px solid var(--border); display: flex; align-items: flex-end; padding: 6px; font-size: 10px; color: var(--text3); }
-
-/* PICK SCREEN */
-.pick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.pick-thumb { aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface2); border: 2px solid transparent; cursor: pointer; }
-.pick-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pick-thumb.selected { border-color: var(--pink); }
+/* ── NEW LIST MODAL ── */
+.nm-input{
+  width:100%;background:var(--bg3);border:none;border-radius:13px;
+  padding:15px 16px;color:var(--text);font-size:17px;outline:none;
+  margin-bottom:14px;-webkit-appearance:none;
+}
+.nm-input::placeholder{color:var(--sub)}
+.emoji-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px;
+}
+.emoji-opt{
+  background:var(--bg3);border:2px solid transparent;
+  border-radius:12px;font-size:22px;padding:10px;cursor:pointer;
+  transition:all .15s;-webkit-appearance:none;
+}
+.emoji-opt:active{transform:scale(.9)}
+.emoji-opt.sel{border-color:var(--accent);background:rgba(10,132,255,.15)}
+.label-sm{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px}
+.color-grid{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.color-dot{
+  width:32px;height:32px;border-radius:50%;cursor:pointer;
+  border:3px solid transparent;transition:transform .15s;
+}
+.color-dot.sel{border-color:white;transform:scale(1.15)}
 </style>
 </head>
 <body>
-<div class="app">
 
-  <!-- HOME -->
-  <div class="screen home active" id="s-home">
-    <div class="home-header">
-      <div class="home-date" id="home-date">—</div>
-      <div class="home-sub">O que queres fazer?</div>
-    </div>
-    <div class="menu-grid">
-      <div class="menu-card" onclick="nav('bike')">
-        <div class="card-icon" style="background:var(--teal-light);color:var(--teal-dark)">🚴</div>
-        <div class="card-label">Bike</div>
-        <div class="card-desc">Regista as tuas saídas</div>
-      </div>
-      <div class="menu-card" onclick="nav('exames')">
-        <div class="card-icon" style="background:var(--blue-light);color:var(--blue)">📚</div>
-        <div class="card-label">Exames / Trabalhos</div>
-        <div class="card-desc">Avisos e prazos</div>
-      </div>
-      <div class="menu-card" onclick="nav('eventos')">
-        <div class="card-icon" style="background:var(--amber-light);color:var(--amber)">📅</div>
-        <div class="card-label">Eventos</div>
-        <div class="card-desc">Ginásio, estética...</div>
-      </div>
-      <div class="menu-card" onclick="nav('notas')">
-        <div class="card-icon" style="background:var(--purple-light);color:var(--purple)">📝</div>
-        <div class="card-label">Notas</div>
-        <div class="card-desc">Rápido e simples</div>
-      </div>
-      <div class="menu-card" onclick="nav('meteo')">
-        <div class="card-icon" style="background:var(--green-light);color:var(--green)">🌤</div>
-        <div class="card-label">Météo</div>
-        <div class="card-desc">Tempo em Lisboa</div>
-      </div>
-      <div class="menu-card" onclick="nav('compras')">
-        <div class="card-icon" style="background:var(--coral-light);color:var(--coral)">🛒</div>
-        <div class="card-label">Compras</div>
-        <div class="card-desc">Lista e partilha</div>
-      </div>
-      <div class="menu-card full-width" onclick="nav('foto')">
-        <div class="card-icon" style="background:var(--pink-light);color:var(--pink)">📸</div>
-        <div class="card-label">Foto do dia</div>
-        <div class="card-desc">Várias fotos, a IA escolhe a melhor</div>
-      </div>
+<!-- ══ SCREEN: LISTAS ══ -->
+<div class="screen active" id="listsScreen">
+  <div class="navbar">
+    <h1>Listas</h1>
+    <button class="nav-btn" onclick="openJoin()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      Código
+    </button>
+  </div>
+
+  <div class="search-wrap">
+    <div class="search-inner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Procurar lista…" oninput="renderLists(this.value)">
     </div>
   </div>
 
-  <!-- BIKE -->
-  <div class="screen" id="s-bike">
-    <div class="inner-header">
-      <div class="back-btn" onclick="back()">&#8592;</div>
-      <div class="inner-title">Bike</div>
-    </div>
-    <div class="inner-body">
-      <div class="stats-row">
-        <div class="stat-card"><div class="stat-label">Este mês</div><div class="stat-val" id="bike-km">47<span class="stat-unit"> km</span></div></div>
-        <div class="stat-card"><div class="stat-label">Saídas</div><div class="stat-val" id="bike-saidas">6</div></div>
-      </div>
-      <div class="now-playing" id="np">
-        <div class="np-dot"></div>
-        <div style="flex:1"><div class="np-title" id="np-title">—</div><div class="np-sub">A tocar no Spotify</div></div>
-        <div class="np-stop" onclick="stopRide()">parar</div>
-      </div>
-      <button class="btn-primary btn-teal" id="start-btn" onclick="togglePicker()">&#9654; Iniciar saída</button>
-      <div class="spotify-picker" id="sp-picker">
-        <div class="spotify-picker-head"><span>Escolhe uma playlist</span></div>
-        <div class="pl-item" onclick="pickPl('Bike Vibes','34')"><div class="pl-art">🚴</div><div><div class="pl-name">Bike Vibes</div><div class="pl-tracks">34 músicas</div></div><div class="pl-play">&#9654;</div></div>
-        <div class="pl-item" onclick="pickPl('Energia Total','58')"><div class="pl-art">⚡</div><div><div class="pl-name">Energia Total</div><div class="pl-tracks">58 músicas</div></div><div class="pl-play">&#9654;</div></div>
-        <div class="pl-item" onclick="pickPl('Chill Ride','22')"><div class="pl-art">🌅</div><div><div class="pl-name">Chill Ride</div><div class="pl-tracks">22 músicas</div></div><div class="pl-play">&#9654;</div></div>
-        <div class="pl-item" onclick="pickPl('Liked Songs','412')"><div class="pl-art">❤️</div><div><div class="pl-name">Liked Songs</div><div class="pl-tracks">412 músicas</div></div><div class="pl-play">&#9654;</div></div>
-      </div>
-      <div class="section-label">Últimas saídas</div>
-      <div id="bike-list">
-        <div class="list-item" style="margin-bottom:8px"><div><div class="item-main">12.4 km</div><div class="item-sub">Hoje, 10:30</div></div><div class="item-right">48 min</div></div>
-        <div class="list-item" style="margin-bottom:8px"><div><div class="item-main">8.1 km</div><div class="item-sub">Ontem, 17:00</div></div><div class="item-right">31 min</div></div>
-        <div class="list-item"><div><div class="item-main">15.7 km</div><div class="item-sub">26 abr</div></div><div class="item-right">1h 02min</div></div>
-      </div>
+  <div class="scroll">
+    <div class="section-header">As minhas listas</div>
+    <div id="listCards"></div>
+    <div id="emptyState" style="display:none;text-align:center;padding:60px 30px;color:var(--sub)">
+      <div style="font-size:52px;margin-bottom:16px">🛒</div>
+      <div style="font-size:20px;font-weight:600;color:var(--text);margin-bottom:8px">Sem listas ainda</div>
+      <div style="font-size:15px;line-height:1.5">Toca no <strong style="color:var(--accent)">+</strong> para criar a tua primeira lista de compras</div>
     </div>
   </div>
-
-  <!-- EXAMES -->
-  <div class="screen" id="s-exames">
-    <div class="inner-header">
-      <div class="back-btn" onclick="back()">&#8592;</div>
-      <div class="inner-title">Exames / Trabalhos</div>
-    </div>
-    <div class="inner-body">
-      <div class="form-row">
-        <input type="text" placeholder="Nome..." id="exam-name" />
-        <input type="date" id="exam-date" />
-        <button class="btn-add" onclick="addExam()">+ Adicionar</button>
-      </div>
-      <div class="section-label">Próximos</div>
-      <div id="exam-list" style="display:flex;flex-direction:column;gap:8px">
-        <div class="list-item"><div><div class="item-main">Matemática</div><div class="item-sub">5 maio</div></div><span class="badge badge-warn">Estudar agora</span></div>
-        <div class="list-item"><div><div class="item-main">Trabalho de história</div><div class="item-sub">20 maio</div></div><span class="badge badge-ok">Tempo de sobra</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- EVENTOS -->
-  <div class="screen" id="s-eventos">
-    <div class="inner-header">
-      <div class="back-btn" onclick="back()">&#8592;</div>
-      <div class="inner-title">Eventos</div>
-    </div>
-    <div class="inner-body">
-      <div class="form-row">
-        <input type="text" placeholder="Evento..." id="ev-name" />
-        <input type="date" id="ev-date" />
-        <button class="btn-add" style="background:var(--amber)" onclick="addEvento()">+ Adicionar</button>
-      </div>
-      <div class="section-label">Em breve</div>
-      <div id="ev-list" style="display:flex;flex-direction:column;gap:8px">
-        <div class="list-item"><div><div class="item-main">Cabeleireiro</div><div class="item-sub">30 abr</div></div><span class="badge badge-warn">Amanhã</span></div>
-        <div class="list-item"><div><div class="item-main">Ginásio</div><div class="item-sub">3 maio</div></div><span class="badge badge-ok">Em 4 dias</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- NOTAS -->
-  <div class="screen" id="s-notas">
-    <div class="inner-header">
-      <div class="back-btn" onclick="back()">&#8592;</div>
-      <div class="inner-title">Notas</div>
-    </div>
-    <div class="inner-body">
-      <textarea class="nota-textarea" placeholder="Escreve aqui..." id="nota-input"></textarea>
-      <button class="save-btn" onclick="saveNota()">Guardar</button>
-      <div class="section-label">Guardadas</div>
-      <div id="notas-list" style="display:flex;flex-direction:column;gap:8px">
-        <div class="nota-item"><p>Comprar pneus novos para a bike</p><span>Hoje, 09:12</span></div>
-        <div class="nota-item"><p>Estudar capítulo 4 de matemática</p><span>Ontem, 21:34</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- METEO -->
-  <div class="screen" id="s-meteo">
-    <div class="inner-header">
-      <div class="back-btn" onclick="back()">&#8592;</div>
-      <div class="inner-title">Météo</div>
-    </div>
-    <div class="inner-body">
-      <div class="meteo-main">
-        <div class="meteo-temp">22°</div>
-        <div class="meteo-desc">Sol com algumas nuvens</div>
-        <div class="meteo-loc">Lisboa, Portugal</div>
-      </div>
-      <div class="stats-row">
-        <div class="stat-card"><div class="stat-label">Humidade</div><div class="stat-val">58<span class="stat-unit">%</span></div></div>
-        <div class="stat-card"><div class="stat-label">Vento</div><div class="stat-val">14<span class="stat-unit"> km/h</span></div></div>
-      </div>
-      <div class="section-label">Próximos dias</div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div class="list-item"><div class="item-main">Quinta-feira</div><div class="item-right">21° / Sol</div></div>
-        <div class="list-item"><div class="item-main">Sexta-feira</div><div class="item-right">18° / Nublado</div></div>
-        <div class="list-item"><div class="item-main">Sábado</div><div class="item-right">23° / Sol</div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- COMPRAS -->
-  <div class="screen" id="s-compras">
-    <div class="inner-header">
-      <div class="back-btn" onclick="back()">&#8592;</div>
-      <div class="inner-title">Lista de compras</div>
-    </div>
-    <div class="inner-body">
-      <div class="form-row">
-        <input type="text" placeholder="Adicionar item..." id="compra-input" onkeydown="if(event.key==='Enter')addCompra()" />
-        <button class="btn-add" style="background:var(--coral)" onclick="addCompra()">+</button>
-      </div>
-      <div id="compras-list" style="display:flex;flex-direction:column;gap:8px">
-        <div class="compra-item"><div class="check-circle" onclick="toggleCompra(this)"></div><div class="compra-text">Leite</div></div>
-        <div class="compra-item"><div class="check-circle done" onclick="toggleCompra(this)">✓</div><div class="compra-text done">Pão</div></div>
-        <div class="compra-item"><div class="check-circle" onclick="toggleCompra(this)"></div><div class="compra-text">Iogurtes</div></div>
-      </div>
-      <button class="btn-secondary" onclick="shareList()">&#8599; Partilhar lista</button>
-    </div>
-  </div>
-
-  <!-- FOTO DO DIA -->
-  <div class="screen" id="s-foto">
-    <div class="inner-header">
-      <div class="back-btn" onclick="back()">&#8592;</div>
-      <div class="inner-title">Foto do dia</div>
-    </div>
-    <div class="inner-body">
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:500;color:var(--text)" id="foto-date-lbl">—</div>
-        <div style="font-size:12px;color:var(--text2)" id="foto-count">0 fotos</div>
-      </div>
-      <div class="add-zone" onclick="document.getElementById('foto-input').click()">
-        <input type="file" id="foto-input" accept="image/*" multiple style="display:none" onchange="addFotos(this)" />
-        <div class="add-zone-icon">+</div>
-        <div class="add-zone-text">Adicionar fotos ao dia</div>
-      </div>
-      <div class="photos-grid" id="fotos-grid"></div>
-      <button class="btn-primary btn-pink" id="ai-btn" onclick="doAI()" disabled style="opacity:0.4">Deixar a IA escolher a melhor</button>
-      <div class="ai-card" id="ai-card" style="display:none">
-        <div class="ai-card-head"><span>Sugestão da IA</span></div>
-        <div class="ai-card-body">
-          <div class="ai-preview" id="ai-preview">A analisar...</div>
-          <div class="ai-reason" id="ai-reason">—</div>
-          <div class="ai-btns">
-            <button class="btn-confirm" onclick="confirmAI()">Confirmar</button>
-            <button class="btn-change" onclick="nav('pick')">Eu escolho</button>
-          </div>
-        </div>
-      </div>
-      <div class="chosen-photo-wrap" id="chosen-wrap" style="display:none">
-        <div class="section-label">Foto do dia</div>
-        <div class="chosen-photo" id="chosen-el"></div>
-        <div class="chosen-lbl" id="chosen-lbl">—</div>
-      </div>
-      <div class="section-label">Dias anteriores</div>
-      <div class="past-grid">
-        <div class="past-thumb"><span>28 abr</span></div>
-        <div class="past-thumb"><span>27 abr</span></div>
-        <div class="past-thumb"><span>26 abr</span></div>
-        <div class="past-thumb"><span>25 abr</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PICK SCREEN -->
-  <div class="screen" id="s-pick">
-    <div class="inner-header">
-      <div class="back-btn" onclick="back()">&#8592;</div>
-      <div class="inner-title">Escolhe tu</div>
-    </div>
-    <div class="inner-body">
-      <div style="font-size:13px;color:var(--text2)">Qual é a foto do dia?</div>
-      <div class="pick-grid" id="pick-grid"></div>
-      <button class="btn-primary btn-pink" id="pick-confirm" onclick="confirmPick()" disabled style="opacity:0.4">Confirmar escolha</button>
-    </div>
-  </div>
-
+  <button class="fab" onclick="openNewList()">+</button>
 </div>
 
+<!-- ══ SCREEN: ITENS ══ -->
+<div class="screen" id="itemsScreen">
+  <div class="items-navbar">
+    <button class="back-btn" onclick="goBack()">
+      <svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="8,1 2,8 8,15"/></svg>
+      Voltar
+    </button>
+    <div class="items-title" id="itemsTitle"></div>
+    <button class="icon-btn" id="lojaBtn" onclick="enterLoja()" title="Modo Loja">🛒</button>
+    <button class="icon-btn" onclick="openShare()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    </button>
+    <button class="icon-btn" onclick="clearDone()" title="Limpar feitos">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </button>
+  </div>
+
+  <div class="scroll" id="itemsScroll">
+    <div id="summaryBar" class="summary-bar" style="display:none"></div>
+    <div id="liveBar" class="live-bar" style="display:none">
+      <div class="live-dot"></div>
+      <span class="live-text">Lista partilhada ativa</span>
+      <span class="live-users" id="liveUsers"></span>
+    </div>
+
+    <div class="input-sheet">
+      <div class="input-top">
+        <input type="text" id="itemName" placeholder="Nome do item…"
+          oninput="onItemInput(this.value)"
+          onkeydown="if(event.key==='Enter'){addItem('un')}">
+        <div class="qty-pill">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <span class="qty-num" id="qtyNum">1</span>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <div class="divider-line"></div>
+      <div class="unit-row">
+        <button class="unit-btn" id="ubun"  onclick="addItem('un')">un</button>
+        <button class="unit-btn" id="ubkg"  onclick="addItem('kg')">kg</button>
+        <button class="unit-btn" id="ubg"   onclick="addItem('g')">g</button>
+        <button class="unit-btn" id="ubL"   onclick="addItem('L')">L</button>
+        <button class="unit-btn" id="ubml"  onclick="addItem('ml')">ml</button>
+      </div>
+    </div>
+
+    <div id="smartWrap" class="smart-wrap" style="display:none">
+      <div class="smart-label">⭐ Mais adicionados</div>
+      <div class="smart-chips" id="smartChips"></div>
+    </div>
+
+    <div id="itemsContainer"></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: MODO LOJA ══ -->
+<div class="loja-screen" id="lojaScreen">
+  <div class="loja-nav">
+    <button class="back-btn" onclick="exitLoja()">
+      <svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="8,1 2,8 8,15"/></svg>
+      Sair
+    </button>
+    <div class="loja-title" id="lojaTitle"></div>
+    <div class="loja-prog" id="lojaProg"></div>
+  </div>
+  <div class="loja-scroll" id="lojaList"></div>
+</div>
+
+<!-- ══ MODAL: PARTILHAR ══ -->
+<div class="modal-bg" id="shareModal" onclick="if(event.target===this)closeModal('shareModal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-inner">
+      <h2>Partilhar lista</h2>
+      <p>Quem tiver a app pode entrar com o código. Ou envia como texto para qualquer pessoa.</p>
+      <div class="share-code" id="shareCode"></div>
+      <div class="modal-actions">
+        <button class="modal-btn primary" onclick="copyCode()">Copiar código</button>
+        <div class="share-or"><span>ou</span></div>
+        <button class="modal-btn green" onclick="shareText()">
+          <span style="display:flex;align-items:center;justify-content:center;gap:8px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.18 2.18 2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+            Enviar por WhatsApp / SMS
+          </span>
+        </button>
+        <button class="modal-btn secondary" onclick="closeModal('shareModal')">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: ENTRAR ══ -->
+<div class="modal-bg" id="joinModal" onclick="if(event.target===this)closeModal('joinModal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-inner">
+      <h2>Entrar numa lista</h2>
+      <p>Insere o código de 6 letras que recebeste</p>
+      <input class="nm-input" id="joinCode" placeholder="ABC123" maxlength="6"
+        style="letter-spacing:8px;font-size:26px;text-align:center;text-transform:uppercase"
+        oninput="this.value=this.value.toUpperCase()"
+        onkeydown="if(event.key==='Enter')joinList()">
+      <button class="modal-btn primary" onclick="joinList()">Entrar na lista</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: NOVA LISTA ══ -->
+<div class="modal-bg" id="newListModal" onclick="if(event.target===this)closeModal('newListModal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-inner">
+      <h2>Nova lista</h2>
+      <input class="nm-input" id="newListName" placeholder="Nome da lista…"
+        onkeydown="if(event.key==='Enter')createList()">
+      <div class="label-sm">Ícone</div>
+      <div class="emoji-grid" id="emojiGrid"></div>
+      <div class="label-sm">Cor</div>
+      <div class="color-grid" id="colorGrid"></div>
+      <button class="modal-btn primary" onclick="createList()">Criar lista</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: EDITAR ITEM ══ -->
+<div class="modal-bg" id="editModal" onclick="if(event.target===this)closeModal('editModal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-inner">
+      <h2>Editar item</h2>
+      <input class="nm-input" id="editName" placeholder="Nome do item">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div class="qty-pill" style="flex:none">
+          <button class="qty-btn" onclick="chgEQ(-1)">−</button>
+          <span class="qty-num" id="editQN">1</span>
+          <button class="qty-btn" onclick="chgEQ(1)">+</button>
+        </div>
+        <div style="display:flex;gap:6px;flex:1">
+          <button class="unit-btn" onclick="pickEU('un',this)">un</button>
+          <button class="unit-btn" onclick="pickEU('kg',this)">kg</button>
+          <button class="unit-btn" onclick="pickEU('g',this)">g</button>
+          <button class="unit-btn" onclick="pickEU('L',this)">L</button>
+          <button class="unit-btn" onclick="pickEU('ml',this)">ml</button>
+        </div>
+      </div>
+      <button class="modal-btn primary" onclick="saveEdit()">Guardar alterações</button>
+      <div style="margin-top:8px">
+        <button class="modal-btn danger" onclick="deleteFromEdit()">Apagar item</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
 <script>
-const history = [];
-let photos = [];
-let aiIdx = null;
-let pickIdx = null;
-
-function nav(id) {
-  const cur = document.querySelector('.screen.active');
-  if (cur) { history.push(cur.id); cur.classList.add('slide-out'); setTimeout(()=>cur.classList.remove('slide-out','active'),300); }
-  const next = document.getElementById('s-'+id);
-  next.classList.add('active');
+/* ══ CATEGORIAS ══ */
+const CATS = {
+  '🥛 Lacticínios': ['leite','iogurte','queijo','manteiga','natas','requeijão','kefir','ricotta'],
+  '🍞 Padaria':     ['pão','bolo','tostas','broa','croissant','brioche','baguete','pãozinho'],
+  '🥩 Carne & Peixe':['frango','carne','peixe','atum','salmão','bacalhau','fiambre','chouriço','presunto','peru','novilho','lula','camarão'],
+  '🥦 Frutas & Legumes':['alface','tomate','cenoura','cebola','alho','batata','fruta','banana','maçã','laranja','uvas','limão','pepino','pimento','brócolos','espinafres','cogumelos','ervilhas','feijão','courgette','beringela','beterraba','kiwi','morango','melão','abacate'],
+  '🧴 Higiene':     ['champô','gel','sabonete','pasta de dentes','desodorizante','papel higiénico','toalhitas','pensos','fio dental','maquiagem','creme'],
+  '🧹 Limpeza':     ['detergente','amaciador','lixívia','esfregão','sacos do lixo','limpa-vidros','cif','desengordurante'],
+  '🫙 Mercearia':   ['arroz','massa','azeite','sal','açúcar','farinha','vinagre','molho','conservas','café','chá','cacau','mel','ketchup','mostarda','maionese'],
+  '🥤 Bebidas':     ['água','sumo','cerveja','vinho','refrigerante','kombucha','limonada','ice tea'],
+  '🍪 Snacks':      ['bolachas','chips','chocolate','frutos secos','cereais','barras','pipocas','gomas'],
+  '❄️ Congelados':  ['gelado','pizza congelada','legumes congelados','peixe congelado'],
+};
+function getCategory(name) {
+  const n = name.toLowerCase();
+  for (const [cat, words] of Object.entries(CATS)) {
+    if (words.some(w => n.includes(w) || w.includes(n))) return cat;
+  }
+  return '📦 Outros';
 }
 
-function back() {
-  const cur = document.querySelector('.screen.active');
-  cur.classList.remove('active');
-  const prev = history.pop() || 's-home';
-  document.getElementById(prev).classList.add('active');
+/* ══ CONSTANTES ══ */
+const EMOJIS  = ['🛒','🏠','🍎','🥩','🧴','🎂','🐾','💊','📦','🌿','🍷','🧹','👶','🏋️','🎁','🎉'];
+const COLORS  = ['#0a84ff','#30d158','#ff9f0a','#ff453a','#bf5af2','#64d2ff','#ff6961','#ffd60a'];
+const COMMON  = ['Leite','Pão','Ovos','Manteiga','Iogurte','Frango','Carne','Peixe','Arroz','Massa','Azeite','Sal','Açúcar','Café','Água','Sumo','Queijo','Fiambre','Fruta','Legumes','Detergente','Papel Higiénico','Champô','Gel','Tomate','Batata','Cenoura','Cebola','Banana','Maçã'];
+
+/* ══ ESTADO ══ */
+let lists    = JSON.parse(localStorage.getItem('app_lists') || '[]');
+let freq     = JSON.parse(localStorage.getItem('app_freq')  || '{}');
+let cur      = null;   // índice lista atual
+let curQty   = 1;
+let newEmoji = '🛒', newColor = '#0a84ff';
+let editIdx  = null, editQty = 1, editUnit = 'un';
+let collapsed = {};
+let swiped   = null;
+let liveTimer = null;
+
+function save()     { localStorage.setItem('app_lists', JSON.stringify(lists)); }
+function saveFreq() { localStorage.setItem('app_freq',  JSON.stringify(freq));  }
+function genCode()  { return Math.random().toString(36).substr(2,6).toUpperCase(); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ══ TOAST ══ */
+function showToast(msg, color='var(--green)') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.color = color;
+  t.style.background = color === 'var(--green)' ? 'rgba(48,209,88,.15)' : 'rgba(10,132,255,.15)';
+  t.style.borderColor = color === 'var(--green)' ? 'rgba(48,209,88,.35)' : 'rgba(10,132,255,.35)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-function setDate() {
-  const d = new Date();
-  const opts = {weekday:'long',day:'numeric',month:'long'};
-  const str = d.toLocaleDateString('pt-PT',opts);
-  const cap = str.charAt(0).toUpperCase()+str.slice(1);
-  document.getElementById('home-date').textContent = cap;
-  document.getElementById('foto-date-lbl').textContent = d.toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric'});
-}
-setDate();
+/* ══ RENDER LISTAS ══ */
+function renderLists(filter='') {
+  const f = filter.toLowerCase();
+  const filtered = lists.filter(l => l.name.toLowerCase().includes(f));
+  const empty = document.getElementById('emptyState');
+  const cards = document.getElementById('listCards');
 
-function togglePicker() {
-  document.getElementById('sp-picker').classList.toggle('open');
-}
-
-function pickPl(name) {
-  document.getElementById('sp-picker').classList.remove('open');
-  document.getElementById('np-title').textContent = name;
-  document.getElementById('np').classList.add('active');
-  const btn = document.getElementById('start-btn');
-  btn.textContent = '■ Parar saída';
-  btn.style.background = '#cc3333';
-  btn.onclick = stopRide;
+  if (!lists.length) {
+    empty.style.display = 'block';
+    cards.innerHTML = '';
+    return;
+  }
+  empty.style.display = 'none';
+  cards.innerHTML = filtered.map(l => listCardHTML(l, lists.indexOf(l))).join('');
 }
 
-function stopRide() {
-  document.getElementById('np').classList.remove('active');
-  const btn = document.getElementById('start-btn');
-  btn.textContent = '▶ Iniciar saída';
-  btn.style.background = 'var(--teal)';
-  btn.onclick = togglePicker;
+function listCardHTML(l, i) {
+  const total = l.items.length;
+  const chk   = l.items.filter(x => x.done).length;
+  const pct   = total ? Math.round(chk/total*100) : 0;
+  const c     = l.color || '#0a84ff';
+  const meta  = total ? `${chk} de ${total} ${total===1?'item':'itens'}` : 'Lista vazia';
+  const live  = l.shared ? `<span class="live-badge">partilhada</span>` : '';
+  return `<div class="list-card" onclick="openList(${i})">
+    <div class="list-card-inner">
+      <div class="list-icon" style="background:${c}20">${l.emoji||'🛒'}</div>
+      <div class="list-info">
+        <div class="list-name">${l.name}</div>
+        <div class="list-meta">${meta} ${live}</div>
+      </div>
+      <span class="list-chevron">›</span>
+    </div>
+    ${total ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${c}"></div></div>` : ''}
+  </div>`;
 }
 
-function addExam() {
-  const name = document.getElementById('exam-name').value.trim();
-  const date = document.getElementById('exam-date').value;
-  if (!name) return;
-  const list = document.getElementById('exam-list');
-  const d = date ? new Date(date).toLocaleDateString('pt-PT',{day:'numeric',month:'short'}) : '—';
-  const el = document.createElement('div'); el.className='list-item'; el.style.marginBottom='8px';
-  el.innerHTML=`<div><div class="item-main">${name}</div><div class="item-sub">${d}</div></div><span class="badge badge-ok">Adicionado</span>`;
-  list.prepend(el);
-  document.getElementById('exam-name').value=''; document.getElementById('exam-date').value='';
+/* ══ NOVA LISTA ══ */
+function openNewList() {
+  document.getElementById('newListName').value = '';
+  newEmoji = '🛒'; newColor = '#0a84ff';
+  document.getElementById('emojiGrid').innerHTML = EMOJIS.map(e =>
+    `<button class="emoji-opt${e==='🛒'?' sel':''}" onclick="pickEmoji('${e}',this)">${e}</button>`
+  ).join('');
+  document.getElementById('colorGrid').innerHTML = COLORS.map(c =>
+    `<div class="color-dot${c==='#0a84ff'?' sel':''}" style="background:${c}" onclick="pickColor('${c}',this)"></div>`
+  ).join('');
+  document.getElementById('newListModal').classList.add('open');
+  setTimeout(() => document.getElementById('newListName').focus(), 350);
+}
+function pickEmoji(e, el) {
+  newEmoji = e;
+  document.querySelectorAll('.emoji-opt').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function pickColor(c, el) {
+  newColor = c;
+  document.querySelectorAll('.color-dot').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function createList() {
+  const n = document.getElementById('newListName').value.trim();
+  if (!n) { document.getElementById('newListName').focus(); return; }
+  lists.push({ name:n, emoji:newEmoji, color:newColor, items:[], code:genCode(), shared:false });
+  save();
+  closeModal('newListModal');
+  renderLists();
+  openList(lists.length - 1);
 }
 
-function addEvento() {
-  const name = document.getElementById('ev-name').value.trim();
-  const date = document.getElementById('ev-date').value;
-  if (!name) return;
-  const list = document.getElementById('ev-list');
-  const d = date ? new Date(date).toLocaleDateString('pt-PT',{day:'numeric',month:'short'}) : '—';
-  const el = document.createElement('div'); el.className='list-item'; el.style.marginBottom='8px';
-  el.innerHTML=`<div><div class="item-main">${name}</div><div class="item-sub">${d}</div></div><span class="badge badge-warn">Aviso ativo</span>`;
-  list.prepend(el);
-  document.getElementById('ev-name').value=''; document.getElementById('ev-date').value='';
+/* ══ ABRIR / VOLTAR ══ */
+function openList(i) {
+  cur = i;
+  document.getElementById('listsScreen').classList.remove('active');
+  document.getElementById('itemsScreen').classList.add('active');
+  document.getElementById('itemsTitle').textContent = lists[i].emoji + ' ' + lists[i].name;
+  curQty = 1;
+  document.getElementById('qtyNum').textContent = 1;
+  collapsed = {};
+  swiped = null;
+  if (lists[i].shared) startLive();
+  renderItems();
+  setTimeout(() => document.getElementById('itemName').focus(), 300);
+}
+function goBack() {
+  stopLive();
+  document.getElementById('itemsScreen').classList.remove('active');
+  document.getElementById('listsScreen').classList.add('active');
+  renderLists();
 }
 
-function saveNota() {
-  const text = document.getElementById('nota-input').value.trim();
-  if (!text) return;
-  const now = new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
-  const el = document.createElement('div'); el.className='nota-item';
-  el.innerHTML=`<p>${text}</p><span>Hoje, ${now}</span>`;
-  document.getElementById('notas-list').prepend(el);
-  document.getElementById('nota-input').value='';
+/* ══ LIVE SYNC (simulado) ══ */
+const FAKE_NAMES = ['Ana','João','Marta','Rui','Sofia'];
+function startLive() {
+  document.getElementById('liveBar').style.display = 'flex';
+  updateLiveUsers();
+  liveTimer = setInterval(() => {
+    updateLiveUsers();
+    if (Math.random() < 0.12) {
+      const pending = lists[cur].items.filter(x => !x.done);
+      if (pending.length) {
+        const idx = lists[cur].items.indexOf(pending[Math.floor(Math.random()*pending.length)]);
+        lists[cur].items[idx].done = true;
+        save(); renderItems();
+        showToast('✓ Alguém marcou um item');
+      }
+    }
+  }, 9000);
+}
+function stopLive() {
+  clearInterval(liveTimer); liveTimer = null;
+  document.getElementById('liveBar').style.display = 'none';
+}
+function updateLiveUsers() {
+  const n = 1 + Math.floor(Math.random()*2);
+  document.getElementById('liveUsers').textContent = FAKE_NAMES.slice(0,n).join(', ') + ' online';
 }
 
-function addCompra() {
-  const text = document.getElementById('compra-input').value.trim();
-  if (!text) return;
-  const el = document.createElement('div'); el.className='compra-item';
-  el.innerHTML=`<div class="check-circle" onclick="toggleCompra(this)"></div><div class="compra-text">${text}</div>`;
-  document.getElementById('compras-list').prepend(el);
-  document.getElementById('compra-input').value='';
-}
+/* ══ RENDER ITENS ══ */
+function renderItems() {
+  const L = lists[cur];
+  const pending = L.items.filter(x => !x.done);
+  const done    = L.items.filter(x => x.done);
+  const total   = L.items.length;
+  const chk     = done.length;
+  const pct     = total ? Math.round(chk/total*100) : 0;
 
-function toggleCompra(el) {
-  el.classList.toggle('done');
-  el.textContent = el.classList.contains('done') ? '✓' : '';
-  el.nextElementSibling.classList.toggle('done');
-}
+  // summary
+  const sb = document.getElementById('summaryBar');
+  if (total) {
+    sb.style.display = 'flex';
+    sb.innerHTML = `
+      <div class="s-item"><div class="s-num">${total}</div><div class="s-label">Itens</div></div>
+      <div class="s-item"><div class="s-num" style="color:var(--green)">${chk}</div><div class="s-label">Feitos</div></div>
+      <div class="s-item"><div class="s-num" style="color:var(--accent)">${pct}%</div><div class="s-label">Progresso</div></div>
+    `;
+  } else {
+    sb.style.display = 'none';
+  }
 
-function shareList() {
-  const items = [...document.querySelectorAll('#compras-list .compra-text')].map(e=>(e.classList.contains('done')?'✓ ':'• ')+e.textContent).join('\n');
-  const msg = 'Lista de compras:\n'+items;
-  if (navigator.share) navigator.share({text:msg});
-  else if (navigator.clipboard) { navigator.clipboard.writeText(msg); alert('Lista copiada!'); }
-}
+  // smart sugg
+  renderSmart('');
 
-function addFotos(input) {
-  Array.from(input.files).forEach(file=>{
-    const r = new FileReader();
-    r.onload = e => { photos.push(e.target.result); renderFotos(); };
-    r.readAsDataURL(file);
+  // group pending by category
+  const groups = {};
+  pending.forEach(it => {
+    const cat = getCategory(it.name);
+    if (!groups[cat]) groups[cat] = [];
+    groups[cat].push(it);
   });
-  input.value='';
+
+  let html = '';
+
+  if (!pending.length && !done.length) {
+    html = `<div style="text-align:center;color:var(--sub);padding:40px 24px">
+      <div style="font-size:44px;margin-bottom:12px">📝</div>
+      <div style="font-size:16px;font-weight:600;color:var(--text);margin-bottom:6px">Lista vazia</div>
+      <div style="font-size:14px;line-height:1.5">Escreve um item e toca na medida para adicionar</div>
+    </div>`;
+  } else {
+    for (const [cat, items] of Object.entries(groups)) {
+      const col = collapsed[cat];
+      html += `<div>
+        <div class="cat-header" onclick="toggleCat('${cat.replace(/['"]/g,'')}')">
+          <span class="cat-name">${cat}</span>
+          <span class="cat-count">${items.length}</span>
+          <span class="cat-chevron${col?' closed':''}">▾</span>
+        </div>`;
+      if (!col) items.forEach(it => html += itemHTML(it, L.items.indexOf(it)));
+      html += `</div>`;
+    }
+    if (done.length) {
+      html += `<div class="done-section">✓ Feitos (${done.length})</div>`;
+      done.forEach(it => html += itemHTML(it, L.items.indexOf(it)));
+    }
+  }
+
+  document.getElementById('itemsContainer').innerHTML = html;
+  attachSwipe();
 }
 
-function renderFotos() {
-  const grid = document.getElementById('fotos-grid');
-  document.getElementById('foto-count').textContent = photos.length + (photos.length===1?' foto':' fotos');
-  grid.innerHTML='';
-  photos.forEach((src,i)=>{
-    const el=document.createElement('div'); el.className='photo-thumb';
-    el.innerHTML=`<img src="${src}"/><button class="rm" onclick="rmFoto(${i})">x</button>`;
-    if(i===aiIdx){const b=document.createElement('div');b.className='ai-pick';b.textContent='IA escolheu';el.appendChild(b);}
-    grid.appendChild(el);
+function toggleCat(cat) {
+  // find the real key
+  const key = Object.keys(collapsed).find(k=>k===cat) || cat;
+  collapsed[key] = !collapsed[key];
+  renderItems();
+}
+
+function itemHTML(it, i) {
+  return `<div class="item-wrap" id="wrap${i}">
+    <div class="action-bg left" onclick="openEdit(${i})">
+      <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    </div>
+    <div class="action-bg right" onclick="removeItem(${i})">
+      <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+    </div>
+    <div class="item-row" id="item${i}" onclick="handleTap(${i})">
+      <div class="check-circle${it.done?' checked':''}"></div>
+      <div class="item-name${it.done?' done':''}">${it.name}</div>
+      <div class="item-qty">${it.qty} ${it.unit||'un'}</div>
+    </div>
+  </div>`;
+}
+
+/* ══ SWIPE ══ */
+function attachSwipe() {
+  document.querySelectorAll('.item-row').forEach(row => {
+    let sx=0, sy=0, dir=null;
+    row.addEventListener('touchstart', e => {
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY; dir=null;
+    }, {passive:true});
+    row.addEventListener('touchmove', e => {
+      const dx=e.touches[0].clientX-sx, dy=e.touches[0].clientY-sy;
+      if (!dir) dir = Math.abs(dx)>Math.abs(dy) ? 'h' : 'v';
+      if (dir!=='h') return;
+      if (swiped && swiped!==row) { swiped.style.transform='translateX(0)'; swiped=null; }
+      row.style.transition = 'none';
+      row.style.transform = `translateX(${Math.max(-80,Math.min(80,dx))}px)`;
+    }, {passive:true});
+    row.addEventListener('touchend', e => {
+      if (dir!=='h') return;
+      const dx = e.changedTouches[0].clientX-sx;
+      row.style.transition = 'transform .25s cubic-bezier(.25,.46,.45,.94)';
+      if (dx < -40)      { row.style.transform='translateX(-80px)'; swiped=row; }
+      else if (dx > 40)  { row.style.transform='translateX(80px)';  swiped=row; }
+      else               { row.style.transform='translateX(0)';     swiped=null; }
+    });
   });
-  const btn = document.getElementById('ai-btn');
-  btn.disabled = photos.length < 2;
-  btn.style.opacity = photos.length < 2 ? '0.4' : '1';
-  document.getElementById('ai-card').style.display='none';
-  aiIdx=null;
 }
 
-function rmFoto(i) { photos.splice(i,1); renderFotos(); }
-
-function doAI() {
-  document.getElementById('ai-card').style.display='block';
-  document.getElementById('ai-preview').textContent='A analisar...';
-  document.getElementById('ai-reason').textContent='—';
-  setTimeout(()=>{
-    aiIdx = Math.floor(Math.random()*photos.length);
-    const reasons=['Esta foto tem a melhor luz e composição do dia.','Esta captura o momento mais autêntico — a minha escolha.','Boa nitidez e enquadramento. A favorita do dia.','Das fotos de hoje, esta tem mais personalidade.'];
-    document.getElementById('ai-reason').textContent=reasons[Math.floor(Math.random()*reasons.length)];
-    document.getElementById('ai-preview').innerHTML=`<img src="${photos[aiIdx]}" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:var(--radius-sm)"/>`;
-    renderFotos();
-  },1200);
+function handleTap(i) {
+  const row = document.getElementById('item'+i);
+  const x = parseFloat(row.style.transform?.replace(/[^-\d.]/g,'')||0);
+  if (Math.abs(x) > 10) {
+    row.style.transition = 'transform .2s';
+    row.style.transform = 'translateX(0)';
+    swiped = null; return;
+  }
+  toggleItem(i);
 }
 
-function confirmAI() { if(aiIdx===null)return; setChosen(aiIdx,'Escolhida pela IA'); }
-
-function confirmPick() {
-  if(pickIdx===null)return;
-  setChosen(pickIdx,'Escolhida por ti');
-  back();
+function toggleItem(i) {
+  lists[cur].items[i].done = !lists[cur].items[i].done;
+  save(); renderItems();
+}
+function removeItem(i) {
+  lists[cur].items.splice(i, 1);
+  save(); renderItems();
+}
+function clearDone() {
+  const n = lists[cur].items.filter(x=>x.done).length;
+  if (!n) return;
+  lists[cur].items = lists[cur].items.filter(x => !x.done);
+  save(); renderItems();
+  showToast(`${n} ${n===1?'item apagado':'itens apagados'}`);
 }
 
-function setChosen(idx, lbl) {
-  document.getElementById('chosen-wrap').style.display='flex';
-  document.getElementById('chosen-el').innerHTML=`<img src="${photos[idx]}" style="width:100%;height:100%;object-fit:cover;display:block"/>`;
-  document.getElementById('chosen-lbl').textContent=lbl+' — '+new Date().toLocaleDateString('pt-PT',{day:'numeric',month:'long'});
-  document.getElementById('ai-card').style.display='none';
-  document.getElementById('ai-btn').style.display='none';
+/* ══ SMART SUGGESTIONS ══ */
+function renderSmart(filter) {
+  const used = new Set(lists[cur].items.map(x=>x.name.toLowerCase()));
+  let cands = Object.entries(freq)
+    .filter(([n]) => !used.has(n.toLowerCase()))
+    .sort((a,b) => b[1]-a[1]);
+  if (filter) cands = cands.filter(([n]) => n.toLowerCase().includes(filter.toLowerCase()));
+  const top = cands.slice(0, 7);
+  const wrap = document.getElementById('smartWrap');
+  if (!top.length) { wrap.style.display='none'; return; }
+  wrap.style.display = 'block';
+  document.getElementById('smartChips').innerHTML = top.map(([n,c]) =>
+    `<div class="smart-chip" onclick="quickAdd('${n.replace(/'/g,"\\'")}')">
+      <span>${n}</span><span class="chip-count">${c}×</span>
+    </div>`
+  ).join('');
+}
+function onItemInput(v) { renderSmart(v); }
+
+/* ══ ADD ITEM ══ */
+function changeQty(d) {
+  curQty = Math.max(1, curQty+d);
+  document.getElementById('qtyNum').textContent = curQty;
+}
+function addItem(unit) {
+  const n = document.getElementById('itemName').value.trim();
+  if (!n) { document.getElementById('itemName').focus(); return; }
+  const btn = document.getElementById('ub'+unit);
+  if (btn) { btn.classList.add('flash'); setTimeout(()=>btn.classList.remove('flash'),300); }
+  lists[cur].items.push({ name:n, qty:curQty, unit, done:false });
+  freq[n.toLowerCase()] = (freq[n.toLowerCase()]||0) + 1;
+  document.getElementById('itemName').value = '';
+  curQty = 1; document.getElementById('qtyNum').textContent = 1;
+  save(); saveFreq(); renderItems();
+  document.getElementById('itemName').focus();
+}
+function quickAdd(n) {
+  lists[cur].items.push({ name:n, qty:1, unit:'un', done:false });
+  freq[n.toLowerCase()] = (freq[n.toLowerCase()]||0) + 1;
+  save(); saveFreq(); renderItems();
+  showToast(`+ ${n} adicionado`);
 }
 
-document.getElementById('s-pick').addEventListener('transitionend',()=>{
-  if(!document.getElementById('s-pick').classList.contains('active'))return;
-  const grid=document.getElementById('pick-grid'); grid.innerHTML=''; pickIdx=null;
-  document.getElementById('pick-confirm').disabled=true; document.getElementById('pick-confirm').style.opacity='0.4';
-  photos.forEach((src,i)=>{
-    const el=document.createElement('div'); el.className='pick-thumb';
-    el.innerHTML=`<img src="${src}"/>`;
-    el.onclick=()=>{ document.querySelectorAll('.pick-thumb').forEach(t=>t.classList.remove('selected')); el.classList.add('selected'); pickIdx=i; document.getElementById('pick-confirm').disabled=false; document.getElementById('pick-confirm').style.opacity='1'; };
-    grid.appendChild(el);
+/* ══ EDITAR ITEM ══ */
+function openEdit(i) {
+  editIdx = i;
+  const it = lists[cur].items[i];
+  editQty = it.qty; editUnit = it.unit||'un';
+  document.getElementById('editName').value = it.name;
+  document.getElementById('editQN').textContent = editQty;
+  document.querySelectorAll('#editModal .unit-btn').forEach(b => {
+    b.classList.toggle('flash', b.textContent===editUnit);
   });
-});
+  document.getElementById('editModal').classList.add('open');
+  const row = document.getElementById('item'+i);
+  if (row) { row.style.transition='transform .2s'; row.style.transform='translateX(0)'; }
+  swiped = null;
+  setTimeout(()=>document.getElementById('editName').focus(), 300);
+}
+function chgEQ(d) { editQty=Math.max(1,editQty+d); document.getElementById('editQN').textContent=editQty; }
+function pickEU(u, el) {
+  editUnit = u;
+  document.querySelectorAll('#editModal .unit-btn').forEach(b=>b.classList.remove('flash'));
+  el.classList.add('flash');
+}
+function saveEdit() {
+  const n = document.getElementById('editName').value.trim();
+  if (!n) return;
+  lists[cur].items[editIdx] = { ...lists[cur].items[editIdx], name:n, qty:editQty, unit:editUnit };
+  save(); closeModal('editModal'); renderItems();
+}
+function deleteFromEdit() {
+  lists[cur].items.splice(editIdx, 1);
+  save(); closeModal('editModal'); renderItems();
+}
+
+/* ══ MODO LOJA ══ */
+function enterLoja() {
+  document.getElementById('itemsScreen').classList.remove('active');
+  document.getElementById('lojaScreen').classList.add('active');
+  const L = lists[cur];
+  document.getElementById('lojaTitle').textContent = L.emoji+' '+L.name;
+  renderLoja();
+}
+function exitLoja() {
+  document.getElementById('lojaScreen').classList.remove('active');
+  document.getElementById('itemsScreen').classList.add('active');
+  renderItems();
+}
+function renderLoja() {
+  const L = lists[cur];
+  const chk = L.items.filter(x=>x.done).length;
+  document.getElementById('lojaProg').textContent = `${chk}/${L.items.length}`;
+  const groups = {};
+  L.items.forEach(it => {
+    const cat = getCategory(it.name);
+    if (!groups[cat]) groups[cat]=[];
+    groups[cat].push(it);
+  });
+  let html = '';
+  for (const [cat, items] of Object.entries(groups)) {
+    html += `<div class="loja-cat-sep">${cat}</div>`;
+    items.forEach(it => {
+      const i = L.items.indexOf(it);
+      html += `<div class="loja-item${it.done?' loja-done':''}" onclick="lojaToggle(${i})">
+        <div class="loja-check"></div>
+        <div class="loja-name">${it.name}</div>
+        <div class="loja-qty">${it.qty} ${it.unit}</div>
+      </div>`;
+    });
+  }
+  if (!L.items.length) html = `<div style="text-align:center;padding:60px 20px;color:var(--sub);font-size:16px">Nenhum item na lista</div>`;
+  document.getElementById('lojaList').innerHTML = html;
+}
+function lojaToggle(i) {
+  lists[cur].items[i].done = !lists[cur].items[i].done;
+  save(); renderLoja();
+  // sync back
+  if (lists[cur].shared) showToast('✓ Sincronizado');
+}
+
+/* ══ PARTILHAR ══ */
+function openShare() {
+  const L = lists[cur];
+  L.shared = true; save();
+  document.getElementById('shareCode').textContent = L.code;
+  document.getElementById('shareModal').classList.add('open');
+  if (!liveTimer) startLive();
+}
+function copyCode() {
+  const code = document.getElementById('shareCode').textContent;
+  navigator.clipboard?.writeText(code).catch(()=>{});
+  showToast('Código copiado!', 'var(--accent)');
+  closeModal('shareModal');
+}
+function shareText() {
+  const L = lists[cur];
+  const pending = L.items.filter(x=>!x.done);
+  const done    = L.items.filter(x=>x.done);
+  let txt = `📋 *${L.name}*\n\n`;
+  pending.forEach(it => txt += `☐ ${it.name} — ${it.qty} ${it.unit}\n`);
+  if (done.length) { txt += `\n✅ Já comprado:\n`; done.forEach(it => txt += `✓ ${it.name}\n`); }
+  txt += `\n🔗 Código da lista: *${L.code}*`;
+  if (navigator.share) { navigator.share({title:L.name, text:txt}).catch(()=>{}); }
+  else { navigator.clipboard?.writeText(txt).catch(()=>{}); showToast('Lista copiada!'); }
+  closeModal('shareModal');
+}
+
+/* ══ ENTRAR COM CÓDIGO ══ */
+function openJoin() {
+  document.getElementById('joinCode').value = '';
+  document.getElementById('joinModal').classList.add('open');
+  setTimeout(()=>document.getElementById('joinCode').focus(), 350);
+}
+function joinList() {
+  const code = document.getElementById('joinCode').value.trim().toUpperCase();
+  const found = lists.findIndex(l => l.code===code);
+  if (found >= 0) {
+    closeModal('joinModal');
+    openList(found);
+  } else {
+    const inp = document.getElementById('joinCode');
+    inp.style.outline = '2px solid var(--red)';
+    inp.style.color = 'var(--red)';
+    setTimeout(()=>{ inp.style.outline=''; inp.style.color=''; }, 1500);
+  }
+}
+
+/* ══ INIT ══ */
+if (!lists.length) {
+  // app começa limpa — sem dados de exemplo
+}
+if (!Object.keys(freq).length) {
+  // pré-popular frequências com itens comuns para as sugestões funcionarem logo
+  COMMON.forEach((n,i) => freq[n.toLowerCase()] = Math.max(1, 8-Math.floor(i/4)));
+  saveFreq();
+}
+renderLists();
 </script>
 </body>
 </html>
+ENDOFFILE
+echo "Done"
